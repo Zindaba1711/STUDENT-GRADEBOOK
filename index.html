@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Grades</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #333;
+      padding-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .section { margin-bottom: 36px; }
+
+    /* Form */
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input {
+      background: #111;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 5px;
+      font-size: .9rem;
+      outline: none;
+    }
+    input:focus { border-color: #555; }
+    input[type="number"] { width: 100px; }
+
+    button {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 5px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button:hover { background: #ddd; }
+
+    .btn-red { background: #c0392b; color: #fff; }
+    .btn-red:hover { background: #a93226; }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #444;
+      color: #aaa;
+    }
+    .btn-outline:hover { border-color: #888; color: #fff; background: transparent; }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #111;
+      color: #888;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid #222;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    tr:hover td { background: #0d0d0d; }
+
+    /* Grade badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: .8rem;
+      font-weight: 700;
+      background: #222;
+      color: #fff;
+    }
+
+    /* Top actions row */
+    .top-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* API Panel */
+    #api-panel {
+      display: none;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 6px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    #api-panel.open { display: block; }
+
+    .endpoint {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .endpoint-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .endpoint-head:hover { background: #161616; }
+
+    .method {
+      font-size: .75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 3px;
+      min-width: 58px;
+      text-align: center;
+    }
+    .GET    { background: #1a3a1a; color: #4ade80; }
+    .POST   { background: #1a1a3a; color: #818cf8; }
+    .PUT    { background: #3a2a00; color: #fbbf24; }
+    .DELETE { background: #3a0a0a; color: #f87171; }
+
+    .ep-path { font-family: monospace; font-size: .85rem; color: #ccc; }
+    .ep-desc { font-size: .8rem; color: #555; margin-left: auto; }
+
+    .endpoint-body {
+      display: none;
+      padding: 14px;
+      border-top: 1px solid #1a1a1a;
+    }
+    .endpoint.open .endpoint-body { display: block; }
+
+    .ep-fields { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .ep-fields input { font-size: .82rem; padding: 7px 10px; }
+    .ep-fields label { display: block; font-size: .7rem; color: #666; margin-bottom: 3px; }
+
+    .send-btn {
+      font-size: .82rem;
+      padding: 7px 16px;
+      background: #222;
+      color: #fff;
+      border: 1px solid #333;
+    }
+    .send-btn:hover { background: #333; }
+
+    pre {
+      margin-top: 12px;
+      background: #000;
+      border: 1px solid #1a1a1a;
+      border-radius: 5px;
+      padding: 12px;
+      font-size: .78rem;
+      color: #4ade80;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 180px;
+      overflow-y: auto;
+      display: none;
+    }
+    pre.visible { display: block; }
+    pre.err { color: #f87171; }
+
+    /* Edit modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      display: none;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 24px;
+      width: 360px;
+    }
+    .modal h2 { color: #fff; margin-bottom: 16px; text-transform: none; }
+    .modal input { width: 100%; margin-bottom: 10px; }
+    .modal-footer { display: flex; gap: 10px; margin-top: 6px; }
+
+    #status {
+      font-size: .8rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    #status.ok  { color: #4ade80; }
+    #status.err { color: #f87171; }
+
+    #msg { font-size: .85rem; margin-top: 10px; color: #4ade80; min-height: 20px; }
+    #msg.err { color: #f87171; }
+  </style>
+</head>
+<body>
+
+<h1>Student Grades</h1>
+
+<!-- ── ADD STUDENT ── -->
+<div class="section">
+  <h2>Add Student</h2>
+  <div class="form-row">
+    <input id="iname" placeholder="Name" />
+    <input id="icourse" placeholder="Course" />
+    <input id="iscore" type="number" placeholder="Score" min="1" max="100" />
+    <button id="add-btn">Add</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<!-- ── STUDENTS TABLE ── -->
+<div class="section">
+  <div class="top-row">
+    <button id="refresh-btn" class="btn-outline">↻ Refresh</button>
+    <button id="api-toggle-btn" class="btn-outline">⚡ API Explorer</button>
+  </div>
+  <div id="status">Connecting…</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Course</th><th>Score</th><th>Grade</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<!-- ── API EXPLORER ── -->
+<div id="api-panel">
+  <h2 style="margin-bottom:16px">API Endpoints</h2>
+  <div id="endpoints-list"></div>
+</div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <h2>Edit Student</h2>
+    <input type="hidden" id="eid" />
+    <input id="ename" placeholder="Name" />
+    <input id="ecourse" placeholder="Course" />
+    <input id="escore" type="number" placeholder="Score" min="1" max="100" />
+    <div class="modal-footer">
+      <button id="save-btn">Save</button>
+      <button class="btn-outline" id="cancel-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000';
+let students = [];
+
+// ── helpers ──────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function msg(text, isErr) {
+  $('msg').textContent = text;
+  $('msg').className = isErr ? 'err' : '';
+  setTimeout(() => { $('msg').textContent = ''; }, 3000);
+}
+
+// ── load ─────────────────────────────────────────────────
+async function load() {
+  try {
+    const r = await fetch(`${API}/students`);
+    students = await r.json();
+    render();
+    $('status').textContent = '● Connected';
+    $('status').className = 'ok';
+  } catch {
+    $('status').textContent = '● Backend unreachable';
+    $('status').className = 'err';
+    $('tbody').innerHTML = '<tr><td colspan="6" style="color:#555;text-align:center;padding:30px">No data</td></tr>';
+  }
+}
+
+function render() {
+  const tb = $('tbody');
+  if (!students.length) {
+    tb.innerHTML = '<tr><td colspan="6" style="color:#555;text-align:center;padding:30px">No students</td></tr>';
+    return;
+  }
+  tb.innerHTML = students.map(s => `
+    <tr>
+      <td style="color:#555">${s.id}</td>
+      <td>${s.name}</td>
+      <td style="color:#888">${s.course}</td>
+      <td>${s.score}</td>
+      <td><span class="badge">${s.grade}</span></td>
+      <td style="display:flex;gap:8px">
+        <button class="btn-outline" style="font-size:.8rem;padding:5px 12px" onclick="openEdit(${s.id})">Edit</button>
+        <button class="btn-red" style="font-size:.8rem;padding:5px 12px" onclick="del(${s.id})">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ── add ──────────────────────────────────────────────────
+$('add-btn').onclick = async () => {
+  const name = $('iname').value.trim();
+  const course = $('icourse').value.trim();
+  const score = +$('iscore').value;
+  if (!name || !course || !score || score < 1 || score > 100) { msg('Fill all fields. Score 1–100.', true); return; }
+  try {
+    const r = await fetch(`${API}/students`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, course, score })
+    });
+    if (!r.ok) throw new Error();
+    ['iname','icourse','iscore'].forEach(id => $(id).value = '');
+    msg('Student added.');
+    load();
+  } catch { msg('Failed to add.', true); }
+};
+
+// ── delete ───────────────────────────────────────────────
+async function del(id) {
+  if (!confirm('Delete this student?')) return;
+  try {
+    await fetch(`${API}/students/${id}`, { method: 'DELETE' });
+    msg('Deleted.');
+    load();
+  } catch { msg('Delete failed.', true); }
+}
+
+// ── edit ─────────────────────────────────────────────────
+function openEdit(id) {
+  const s = students.find(x => x.id === id);
+  $('eid').value = s.id;
+  $('ename').value = s.name;
+  $('ecourse').value = s.course;
+  $('escore').value = s.score;
+  $('edit-overlay').classList.add('open');
+}
+
+$('cancel-btn').onclick = () => $('edit-overlay').classList.remove('open');
+$('edit-overlay').onclick = e => { if (e.target === $('edit-overlay')) $('edit-overlay').classList.remove('open'); };
+
+$('save-btn').onclick = async () => {
+  const id = +$('eid').value;
+  const name = $('ename').value.trim();
+  const course = $('ecourse').value.trim();
+  const score = +$('escore').value;
+  if (!name || !course || !score) { msg('Fill all fields.', true); return; }
+  try {
+    const r = await fetch(`${API}/students/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, course, score })
+    });
+    if (!r.ok) throw new Error();
+    $('edit-overlay').classList.remove('open');
+    msg('Updated.');
+    load();
+  } catch { msg('Update failed.', true); }
+};
+
+// ── api explorer ─────────────────────────────────────────
+$('api-toggle-btn').onclick = () => {
+  $('api-panel').classList.toggle('open');
+};
+
+$('refresh-btn').onclick = load;
+
+const ENDPOINTS = [
+  { method: 'GET',    path: '/students',    desc: 'Get all students',   params: [],                                           body: null },
+  { method: 'GET',    path: '/students/:id',desc: 'Get student by ID',  params: [{ label: 'id', ph: '1' }],                  body: null },
+  { method: 'POST',   path: '/students',    desc: 'Add new student',    params: [],                                           body: [{ label:'name',ph:'Alice'},{ label:'course',ph:'Math'},{ label:'score',ph:'85'}] },
+  { method: 'PUT',    path: '/students/:id',desc: 'Update student',     params: [{ label: 'id', ph: '1' }],                  body: [{ label:'name',ph:'Alice'},{ label:'course',ph:'Math'},{ label:'score',ph:'85'}] },
+  { method: 'DELETE', path: '/students/:id',desc: 'Delete student',     params: [{ label: 'id', ph: '1' }],                  body: null },
+];
+
+const list = $('endpoints-list');
+ENDPOINTS.forEach((ep, i) => {
+  const div = document.createElement('div');
+  div.className = 'endpoint';
+  div.innerHTML = `
+    <div class="endpoint-head" onclick="this.parentElement.classList.toggle('open')">
+      <span class="method ${ep.method}">${ep.method}</span>
+      <span class="ep-path">${ep.path}</span>
+      <span class="ep-desc">${ep.desc}</span>
+    </div>
+    <div class="endpoint-body">
+      ${ep.params.length ? `<div class="ep-fields">${ep.params.map(p=>`<div><label>:${p.label}</label><input class="ep-p" data-n="${p.label}" placeholder="${p.ph}" style="width:120px"/></div>`).join('')}</div>` : ''}
+      ${ep.body ? `<div class="ep-fields">${ep.body.map(b=>`<div><label>${b.label}</label><input class="ep-b" data-n="${b.label}" placeholder="${b.ph}" style="width:130px"/></div>`).join('')}</div>` : ''}
+      <button class="send-btn" onclick="sendEp(this,${i})">▶ Send</button>
+      <pre id="res-${i}"></pre>
+    </div>`;
+  list.appendChild(div);
+});
+
+async function sendEp(btn, i) {
+  const ep = ENDPOINTS[i];
+  const card = btn.closest('.endpoint');
+  const pre = $(`res-${i}`);
+  pre.className = 'visible';
+  pre.textContent = 'Sending…';
+
+  const params = {};
+  card.querySelectorAll('.ep-p').forEach(el => params[el.dataset.n] = el.value);
+  const body = {};
+  card.querySelectorAll('.ep-b').forEach(el => body[el.dataset.n] = el.value);
+
+  const url = `${API}${ep.path.replace(':id', params.id || '')}`;
+  const opts = { method: ep.method, headers: {} };
+  if (ep.body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify({ ...body, score: body.score ? +body.score : undefined }); }
+
+  try {
+    const r = await fetch(url, opts);
+    const data = await r.json().catch(() => ({}));
+    pre.className = r.ok ? 'visible' : 'visible err';
+    pre.textContent = `HTTP ${r.status}\n\n${JSON.stringify(data, null, 2)}`;
+    if (r.ok) load();
+  } catch(e) {
+    pre.className = 'visible err';
+    pre.textContent = 'Error: ' + e.message;
+  }
+}
+
+load();
+</script>
+</body>
+</html>
